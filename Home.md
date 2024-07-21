@@ -1,1 +1,1 @@
-Welcome to the virtual-machine wiki!
+Welcome to the Grassroots wiki!
