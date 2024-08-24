@@ -14,6 +14,10 @@ The goals of this sheet is to inform the bytecode details of the language and to
     call -t1
 ```
 
+# Code Section
+
+The code section, defined by the instructions under `.main:`, specify the details about the instructions to be executed by the program. 
+
 ## Registers
 
 We define 32 usable registers.
@@ -67,16 +71,11 @@ Each bit in the `-cond` register acts as a flag. These flag values are
 | `mul` | 0001100 | Computes `rsl * rsr` for signed integers and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
 | `umul` | 0001101 | Computes `rsl * rsr` for unsigned integers and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
 | `fmul` | 0001101 | Computes `rsl * rsr` for floats and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
-| `lft` | 0010000 | Shifts the `rsl` register left by `funct` digits and stores the result in `rd`. | `O`, `N`, `P` | 
-| `lftv` | 0010001 | Shifts the `rsl` register left by the value of `rsr` and stores the result in `rd`. | `O`, `N`, `P` | 
-| `rhtl` | 0010100 | Shifts the `rsl` register right logically by `funct` digits and stores the result in `rd`. | `O` |
-| `rhtlv` | 0010101 | Shifts the `rsl` register right logically by the value of `rsr` and stores the result in `rd`. | `O` |
-| `rhta` | 0010110 | Shifts the `rsl` register right arithmetically by `funct` digits and stores the result in `rd`. | `O`, `N`, `P` |
-| `rhtav` | 0010111 | Shifts the `rsl` register right arithmetically by the value of `rsr` and stores the result in `rd`. | `O` |
-| `lftr` | 0011000 | Rotates the `rsl` register left by `funct` digits and stores the result in `rd`. | `N`, `P` |
-| `lftrv` | 0011001 | Rotates the `rsl` register left by the value of `rsr` and stores the result in `rd`. | `N`, `P` |
-| `rhtr` | 0011010 | Rotates the `rsl` register right by `funct` digits and stores the result in `rd`. | `N`, `P` |
-| `rhtrv` | 0011011 | Rotates the `rsl` register right by the value of `rsr` and stores the result in `rd`. | `N`, `P` |
+| `lft` | 0010000 | Define either `rsr` or `funct`. Shifts the `rsl` register left by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `O`, `N`, `P` | 
+| `rhtl` | 0010100 | Define either `rsr` or `funct`. Shifts the `rsl` register right logically by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `O` |
+| `rhta` | 0010110 | Define either `rsr` or `funct`. Shifts the `rsl` register right arithmetically by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `O`, `N`, `P` |
+| `lftr` | 0011000 | Define either `rsr` or `funct`. Rotates the `rsl` register left by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `N`, `P` |
+| `rhtr` | 0011010 | Define either `rsr` or `funct`. Rotates the `rsl` register right by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `N`, `P` |
 | `and` | 0011100 | Computes `rsl & rsr` and stores the result in `rd`. | |
 | `nand` | 0011101 | Computes `~(rsl & rsr)` and stores the result in `rd`. | | 
 | `or` | 0100000 | Computes `rsl \| rsr` and stores the result in `rd`. | |
@@ -137,9 +136,9 @@ will jump to the address at `-t1` if `P` or `S` flags are active (the literal ma
 
 | Name | `instr` | Description |
 |--|--|--|
-| j | 00001 | Unconditional jump to address stored at `rsj`. |
-| jc | 00010 | Jump to `rsj` if `-cond & ZE(cond) > 0`. |
-| jeq | 00011 | Jump to `rsj` if `rsl` and `rsr` are equal. |
+| `j` | 00001 | Unconditional jump to address stored at `rsj`. |
+| `jc` | 00010 | Jump to `rsj` if `-cond & ZE(cond) > 0`. |
+| `jeq` | 00011 | Jump to `rsj` if `rsl` and `rsr` are equal. |
 
 ## Syscall
 
@@ -201,5 +200,32 @@ translates to
     ori -t1 -aa 0x0004
 ```
 
+# Data Section
 
-   
+The data section, defined by the instructions under `.data:`, specify the details global variables and heap allocated space to be reserved before the program begins.
+
+Data storage instructions are represented in two parts:
+
+A 1-byte identifier that represent how to read the data into memory, and data bytes of variable length that will be stored in memory. 
+Memory storage begins at the virtual memory address 0x10, or 16 bytes into the reserved memory. 
+
+These come of the types:
+
+| Name | Code | Description |
+|--|--|--|
+| `.CHAR` | 0x01 | Read the next byte into memory. |
+| `.WORD` | 0x02 | Read the next 4 bytes into memory. |
+| `.DOUBLE` | 0x05 | Read the next 8 bytes into memory. |
+| `.STRING` | 0x03 | Represented as a char array, this reads bytes into memory until it reaches a NULL (0x00) byte. |
+| `.BYTES` | 0x04 Reserves the given number of bytes in memory. This does not initialize any of these bytes. |
+
+As an example, the bytecode (represented in hex)
+```
+ 02 00 00 01 1A 03 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 00 
+```
+Is represented as 
+```
+.WORD var1 282
+.STRING var2 "Hello World!"
+```
+
