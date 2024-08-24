@@ -11,7 +11,7 @@ The goals of this sheet is to inform the bytecode details of the language and to
 .main:
     la -f3 greeting
     lui -t1 0x1000
-    scall -t1
+    call -t1
 ```
 
 ## Registers
@@ -153,7 +153,7 @@ will jump to the address at `-t1` if `P` or `S` flags are active (the literal ma
 - `ign` are ignored bits.
 
 Syscalls return control back to the operating system. Values from `-f3` to `-f8` may be taken in depending on what the syscall does. Syscalls set the `S` flag on their success, and `F` on their failure.
-Syscalls are always called using the `scall` instruction.
+Syscalls are always called using the `call` instruction.
 
 | rsid | Registers taken | Description |
 |--|--|--|
