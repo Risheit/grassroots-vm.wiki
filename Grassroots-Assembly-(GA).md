@@ -3,6 +3,17 @@ GA is a little endian assembly language based on a 32-bit architecture.
 
 The goals of this sheet is to inform the bytecode details of the language and to act as a reference for the different instructions and registers.
 
+## Example GA file
+```
+.data:
+    .STRING greeting   "Hello World!"
+
+.main:
+    la -f3 greeting
+    lui -t1 0x1000
+    scall -t1
+```
+
 ## Registers
 
 We define 32 usable registers.
@@ -15,8 +26,9 @@ We define 32 usable registers.
         `-hi` contains the overflow result.   
 - `-pc` is the reserved program counter.
 - `-sp` is the reserved stack pointer.
-- `-cond` is the reserved register storing condition flags.
-- `-15` to `-20` are reserved registers that may be used in the future. Software should avoid referencing these registers.
+- `-cond` is the reserved register storing condition flags. Only 7 of these bits are in use.
+- `-aa` is a register reserved for the assembler.
+- `-16` to `-20` are reserved registers that may be used in the future. Software should avoid referencing these registers.
 - `-s1` to `-s4` are read and write saved registers. These registers are expected to remain the same before and after a function call.
 - `-t1` to `-t7` are read and write temporary registers. These registers may be mutated during a function call.  
 
@@ -28,14 +40,14 @@ Each bit in the `-cond` register acts as a flag. These flag values are
 | O | The result of the previous calculation resulted in overflow. |
 | N | The result of the previous instruction is negative. |
 | P | The result of the previous instruction is positive. |
-| S | The result of the previous C-Type instruction is successful. |
-| F | The result of the previous C-Type instruction is a failure. |
+| S | The result of the previous syscall instruction is successful. |
+| F | The result of the previous syscall instruction is a failure. |
 
 ## R-Type Instructions
 
 ```
        rd | funct |    rsr |    rsl |    instr | opcode
-    00000 | 00000 |  00000 |  00000 |  0000000 | 00000
+    00000 | 00000 |  00000 |  00000 |  0000000 |  00000
 ```
 - `opcode` determines that this instruction is an R-Type. It is always set to 0. 
 - `instr` is used to determine the operation performed.
@@ -107,30 +119,87 @@ Each bit in the `-cond` register acts as a flag. These flag values are
 ## J-Type Instructions:
 
 ```
-           imm |     rd |    rsl | instr | opcode
-0000 0000 0000 |  00000 |  00000 | 00000 |  00000
+    mask |    rsr |   rsl |    rsj | instr | opcode
+00 FSPNO |  00000 | 00000 |  00000 | 00000 |  00000
 ```
-- `opcode` determines that this instruction is an R-Type. It is always set to 10000. 
+- `opcode` determines that this instruction is an J-Type. It is always set to 10000. 
 - `instr` is used to determine the operation performed.
-- `rsl` is a register determining the left operand of the instruction. 
-- `rd` determines the destination register that the instruction result is stored in.
-- `imm` is used as a 12-bit static number passed into the right 
+- `rsj` is the register who's address the instruction jumps to.
+- `rsl` and `rsr` are registers determining the left and right operands of the instruction respectively. 
+  Some operations only have a left operand. In these cases, `rsr` is set to `00000`.
+- `mask` is used as a 12-bit static mask used to check condition flags. Each letter corresponds to a byte
 
-## C-Type Instructions:
+For better readability, creating the condition mask for jc instructions can be done using the literal condition letters. For example the instruction
+```
+jc -t1 PS
+```
+will jump to the address at `-t1` if `P` or `S` flags are active (the literal mask is `0000 000 01100`).
 
+| Name | `instr` | Description |
+|--|--|--|
+| j | 00001 | Unconditional jump to address stored at `rsj`. |
+| jc | 00010 | Jump to `rsj` if `-cond & ZE(cond) > 0`. |
+| jeq | 00011 | Jump to `rsj` if `rsl` and `rsr` are equal. |
+
+## Syscall
 
 ```
-           imm |     rd |    rsl | instr | opcode
-0000 0000 0000 |  00000 |  00000 | 00000 |  00000
+                  ign |  rsid | opcode
+0 0000 0000 0000 0000 | 00000 |  00000
 ```
-- `opcode` determines that this instruction is a C-Type. It is always set to 10001.
-- `instr` is used to determine the operation performed.
-- `rsl` is a register determining the left operand of the instruction. 
-- `rd` determines the destination register that the instruction result is stored in.
-- `imm` is used as a 12-bit static number passed into the right 
 
-C-Type instructions are Trap codes that pass control back to the operating system.
+- `opcode` determines that this instruction is an syscall. It is always set to 11000. 
+- `rsid` uses its stored value to identify the syscall type.
+- `ign` are ignored bits.
 
-| Name | `instr` | Description | Condition flags |
-|--|--|--|--|
-| print | 00001 | Prints the value in `rsl` as an ascii character. | S |
+Syscalls return control back to the operating system. Values from `-f3` to `-f8` may be taken in depending on what the syscall does. Syscalls set the `S` flag on their success, and `F` on their failure.
+Syscalls are always called using the `scall` instruction.
+
+| rsid | Registers taken | Description |
+|--|--|--|
+| 0x10000000 | `-f3` | Prints the values in `-f3` to the system |
+
+## Pseudo-Instructions
+
+Instructions that translate directly to other instructions.
+
+- `jt`
+Jumps to a defined tag.
+```
+    ...
+tag:   # at address 0xAAAABBBB
+    add -t1 -t1 -t2
+    ja tag
+```
+translates to
+
+```
+tag:
+    add -t1 -t1 -t2
+    lui -aa 0xAAAA
+    ori -aa -aa 0xBBBB
+    jt -aa
+```
+
+- `la`
+Loads the address of a variable into a register. If the value is a string or array, it loads the address of the first element.
+```
+.data:
+    .BYTE byte 1
+    .DOUBLE val 42   # at address 0x1000004
+
+.main:
+    la -t1 val
+```
+translates to
+```
+.data:
+    .DOUBLE val 42
+
+.main:
+    lui -aa 0x1000
+    ori -t1 -aa 0x0004
+```
+
+
+   
