@@ -1,11 +1,11 @@
 # Specifications
-GBC is a little endian bytecode based on a 32-bit architecture.
+GA is a little endian assembly language based on a 32-bit architecture.
 
-The goals of this sheet is to inform the bytecode details and to act as a reference for the different instructions and registers.
+The goals of this sheet is to inform the bytecode details of the language and to act as a reference for the different instructions and registers.
 
 ## Registers
 
-There are 32 registers defined in bytecode specifications.
+We define 32 usable registers.
 
 - `-z0` is a reserved register defined as being entirely zeroes.
 - `-ra` is the reserved return address register. 
