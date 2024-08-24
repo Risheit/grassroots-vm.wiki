@@ -23,14 +23,13 @@ We define 32 usable registers.
 ## Conditions
 
 Each bit in the `-cond` register acts as a flag. These flag values are
-| Flag | Value | Meaning |
-|--|--|--|
-| O | set | The result of the previous calculation resulted in overflow. |
-| O | unset | The result of the previous calculation did not overflow. |
-| N | set | The result of the previous instruction is negative. |
-| N | unset | The result of the previous instruction is nonnegative. |
-| P | set | The result of the previous instruction is positive. |
-| P | unset | The result of the previous instruction is not positive. |
+| Flag | Meaning |
+|--|--|
+| O | The result of the previous calculation resulted in overflow. |
+| N | The result of the previous instruction is negative. |
+| P | The result of the previous instruction is positive. |
+| S | The result of the previous C-Type instruction is successful. |
+| F | The result of the previous C-Type instruction is a failure. |
 
 ## R-Type Instructions
 
@@ -116,3 +115,22 @@ Each bit in the `-cond` register acts as a flag. These flag values are
 - `rsl` is a register determining the left operand of the instruction. 
 - `rd` determines the destination register that the instruction result is stored in.
 - `imm` is used as a 12-bit static number passed into the right 
+
+## C-Type Instructions:
+
+
+```
+           imm |     rd |    rsl | instr | opcode
+0000 0000 0000 |  00000 |  00000 | 00000 |  00000
+```
+- `opcode` determines that this instruction is a C-Type. It is always set to 10001.
+- `instr` is used to determine the operation performed.
+- `rsl` is a register determining the left operand of the instruction. 
+- `rd` determines the destination register that the instruction result is stored in.
+- `imm` is used as a 12-bit static number passed into the right 
+
+C-Type instructions are Trap codes that pass control back to the operating system.
+
+| Name | `instr` | Description | Condition flags |
+|--|--|--|--|
+| print | 00001 | Prints the value in `rsl` as an ascii character. | S |
