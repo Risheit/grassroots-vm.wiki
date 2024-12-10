@@ -25,7 +25,7 @@ The identifier of the file header chunk is used to identify the binary file as a
     G  B  C 
 ```
 
-Following bytes represent file metadata details (if/when it is added). Each metadata detail is identified using two bytes. The first bit must be `79`, to represent a new metadata section. The next byte is variable. Metadata sections are non-essential, and unrecognized `79`-lead sections should be allowed to be safely ignored.
+Following bytes represent file metadata details (if/when it is added). Each metadata detail is identified using two bytes. The first bit must be `89`, to represent a new metadata section. The next byte is variable. Metadata sections are non-essential, and unrecognized `89`-lead sections should be allowed to be safely ignored.
 
 If a GBC extension should require additional metadata types, it should be placed in a separate `99`-lead chunk.
 
