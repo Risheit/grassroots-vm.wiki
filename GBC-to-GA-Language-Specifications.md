@@ -3,16 +3,96 @@ Grassroots Assembly (GA) is a little endian assembly language based on a 32-bit 
 
 The goals of this sheet is to inform the bytecode details of the language and to act as a reference for the different instructions and registers.
 
-## Example GA file that prints "Hello World!"
-```
-.data:
-    .STRING greeting   "Hello World!"
+## Example
 
-.main:
-    la -f3 greeting
-    lui -t1 0x1000
-    call -t1
+The following GA file prints "Hello World!" To standard out.
 ```
++greeting "Hello World!\n"        ; Define a null-terminated string 
+
+main:
+    la 'srg $greeting        ; Load the starting address of the string into 'srg
+    sys PRINT                ; Print syscall that prints the null-terminated string at 'srg
+    zero 'srg                ; Set 'srg to 0.
+    sys EXIT                 ; Syscall to end the program and return the code in 'srg
+```
+This maps into a binary file. We're displaying extra memory address numbers, line breaks and adding additional comments in [..] for readability. These values won't be in the raw file.
+```
+...Previous File Metadata...                       [See the GBC File Specifications doc for more info]
+0x0100: 01001000 01100101 01101100 01101100
+0x0101: 01101111 00100000 01010111 01101111
+0x0110: 01110010 01101100 01100100 00100001
+0x0111: 00001010 00000000 00000000 00000000        [0x0100 to 0x0111 stores the "Hello World!\n" string]
+.....
+0x8000: 
+
+
+...Further File Metadata...
+```
+
+
+# Data Section and Related
+
+## Terminology
+
+- Links are breakpoints suffixed with a colon on creation (`link:`), and referenced with a # (`#link`). These are resolved by the assembler into the memory address of the following instructions.
+- Variables are prefixed with `+` on creation (`+var`) and loaded before the main section, and referenced with a $ (`$var`). These are resolved by the assembler into the memory address marking the start of that variable.
+- Macros are prefixed with a `!` on creation (`!DEFINE`) and must always be all caps. These are resolved by the assembler into their definitions.
+
+## Numerical types
+
+The following numeric literal types exist, repesented using prefixes:
+- The `0d` prefix or no prefix (`0d10`, `10`) represents an decimal integer type
+- The `0x` prefix represents a hex type
+- The `0b` prefix represents a binary type
+- The `0f` prefix represents a floating point type
+
+Anywhere where a numeric literal or immediate is accepted, any literal type can be used.
+
+## Variables 
+
+Define a variable through `+varname`. The next value after a space is the value of that block of memory. Variable definitions must occur before the start of the code section.
+
+The possible data values are:
+- `+var "string"` defines a null-terminated string with the initial value given.
+- `+var w19`,  defines a 32 bit word. In this case with either the decimal 19.
+- `+var h19`, `+var h0xAA`, `+var h0b110` define a 16 bit half-word.
+- `+var t19`, `+var t0xAA`, `+var t0b110` define a byte.
+- `+var a24`  allocates 24 bytes of empty space (initialized to 0).
+
+## Links
+
+Links mark sections of code, and can be jumped to using `j`, `jc`, or `jcx`. 
+```
+main:
+    zero 'a            ; Whether a register is initialized as 0 implementation-defined by the VM. For explicitness we're doing it here.
+    load 'b 0xFFFE
+repeat:
+    add 'a 'a 1        ; Increment 'a by 1
+    gt 'a 'b
+    jc repeat          ; Jump to [repeat] until 'a > 0xFFFE
+end:
+    zero 'srg
+    sys EXIT           ; Exit with code 0
+```
+The only reserved link name is `main`, which marks the beginning of the code section.
+
+## Macros
+
+Macros are inlined, replaced with their definitions, by the assembler. Macros must be defined before the start of the code section.
+
+```
+!PI 0f3.14
+
+main:
+    load 'a PI        ; Inlined into [load 'a 0f3.14]
+    ...
+```
+
+The following is a list of language-defined macros and the values they map to.
+| Macro | Definition | Notes |
+|--|--|--|
+| EXIT | 0x00 | Used for syscalls |
+| PRINT | 0x01 | Used for syscalls |
 
 # Code Section
 
@@ -20,212 +100,141 @@ The code section, defined by the instructions under `.main:`, specify the detail
 
 ## Registers
 
-We define 32 usable registers.
+Registers are defined with 5 bit addresses, giving us 32 total possible registers.
 
-- `-z0` is a reserved register defined as being entirely zeroes.
-- `-ra` is the reserved return address register. 
-- `-f1` to `-f2` are reserved registers that should be used when defining function arguments or return values.
-- `-f3` to `-f8` are reserved registers that should be used when defining function arguments.
-- `-hi` is a reserved register that is written to when a calculation overflow. If the overflow flag `O` is set in `-cond`, then the value of
-        `-hi` contains the overflow result.   
-- `-pc` is the reserved program counter.
-- `-sp` is the reserved stack pointer.
-- `-cond` is the reserved register storing condition flags. Only 7 of these bits are in use.
-- `-aa` is a register reserved for the assembler.
-- `-16` to `-20` are reserved registers that may be used in the future. Software should avoid referencing these registers.
-- `-s1` to `-s4` are read and write saved registers. These registers are expected to remain the same before and after a function call.
-- `-t1` to `-t7` are read and write temporary registers. These registers may be mutated during a function call.  
+- `'ax` (0x01) to `'hx` (0x08), the named registers. These are callee saved free-use registers.
+- `'sax` (0x09) to `'sdx` (0x0C), the saved registers. These are caller saved free-use registers.
+- `'ret` (0x0D) is the return argument register. Functions should save return values here.
+- `'up` (0x0E) is the overflow register. Any calculation overflow is stored here.
+- `'0` (0x0F) is the null register. This register is always read as 0, and any writes to it are thrown away.
+- `'if` (0x10) is the cond register. This register is set to all ones if a conditional instruction returns true, and set to all 0s otherwise. When being read by an instruction, any non-zero value inside is considered 'true'.
+- `'tg` (0x11) is the target register. This is the register that contains the address that a jump command will jump to.
+- `'sp` (0x12) is the stack pointer register. 
+- `'srg` (0x13) the system argument register. If a syscall takes in an argument, it is taken from here. If a syscall returns an argument it is stored here.
+- `'asm` (0x14) is reserved for the assembler for internal use.
+- `'pc` (0x15) is the program counter register.
+- Further register definitions are reserved.
 
-## Conditions
+## Instruction Set
 
-Each bit in the `-cond` register acts as a flag. These flag values are
-| Flag | Meaning |
-|--|--|
-| O | The result of the previous calculation resulted in overflow. |
-| N | The result of the previous instruction is negative. |
-| P | The result of the previous instruction is positive. |
-| S | The result of the previous syscall instruction is successful. |
-| F | The result of the previous syscall instruction is a failure. |
-
-## R-Type Instructions
-
+### Code 3 Instructions
 ```
-       rd | funct |    rsr |    rsl |    instr | opcode
-    00000 | 00000 |  00000 |  00000 |  0000000 |  00000
+0        6     14         17     22     27     32
+| opcode | func | reserved | Rx 1 | Rx 2 | Rx 3 |
 ```
-- `opcode` determines that this instruction is an R-Type. It is always set to 0. 
-- `instr` is used to determine the operation performed.
-- `rsl` and `rsr` are registers determining the left and right operands of the instruction respectively. 
-  Some operations only have a left operand. In these cases, `rsr` is set to `00000`.
-- `funct` is a reserved extra section who's use is specific to the instruction. 
-- `rd` determines the destination register that the instruction result is stored in.
 
-### Instruction set
+All code 3 instructions have an opcode of 0x0001.
 
-| Name | `instr` | Description | Condition flags |
+- `SE(..)` is short form for a result that is sign extended into its register.
+- `ZE(..)` is short form for a result that is zero-extended into its register.
+
+| Name | `func` | Description | Notes |
 |--|--|--|--|
-| `add` | 0000100 | Computes `rsl + rsr` for integers, sign-extending as needed and stores the result in `rd`. | `O`, `N`, `P` |
-| `fadd` | 0000101 | Computes `rsl + rsr` for floats, storing the result in `rd`. | `O`, `N`, `P` |
-| `sub` | 0001000 | Computes `rsl - rsr` for integers, sign-extending as needed and stores the result in `rd`. | `O`, `N`, `P` |
-| `fsub` | 0001001 | Computes `rsl - rsr` for floats, storing the result in `rd`. | `O`, `N`, `P` |
-| `mul` | 0001100 | Computes `rsl * rsr` for signed integers and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
-| `umul` | 0001101 | Computes `rsl * rsr` for unsigned integers and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
-| `fmul` | 0001101 | Computes `rsl * rsr` for floats and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
-| `lft` | 0010000 | Define either `rsr` or `funct`. Shifts the `rsl` register left by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `O`, `N`, `P` | 
-| `rhtl` | 0010100 | Define either `rsr` or `funct`. Shifts the `rsl` register right logically by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `O` |
-| `rhta` | 0010110 | Define either `rsr` or `funct`. Shifts the `rsl` register right arithmetically by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `O`, `N`, `P` |
-| `lftr` | 0011000 | Define either `rsr` or `funct`. Rotates the `rsl` register left by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `N`, `P` |
-| `rhtr` | 0011010 | Define either `rsr` or `funct`. Rotates the `rsl` register right by the value of `rsr` or by `funct` digits and stores the result in `rd`. | `N`, `P` |
-| `and` | 0011100 | Computes `rsl & rsr` and stores the result in `rd`. | |
-| `nand` | 0011101 | Computes `~(rsl & rsr)` and stores the result in `rd`. | | 
-| `or` | 0100000 | Computes `rsl \| rsr` and stores the result in `rd`. | |
-| `nor` | 0100001 | Computes `~(rsl \| rsr)` and stores the result in `rd`. | |
-| `xor` | 0100010 | Computes `rsl ^ rsr` and stores the result in `rd`. | |
-| `xnor` | 0100011 | Computes `~(rsl ^ rsr)` and stores the result in `rd`. | |
-| `not` | 0100100 | Computes `~rsl` and stores the result in `rd`. | |
+| `add rx3 rx1 rx2` | 0x01 | `rx3 = rx1 + rx2` | signed |
+| `sub rx3 rx1 rx2` | 0x02 | `rx3 = rx1 - rx2` | signed |
+| `mul rx3 rx1 rx2` | 0x03 | `up:rx3 = rx1 * rx2` | signed |
+| `div rx3 rx1 rx2` | 0x04 | `up:rx3 = rx1 / rx2` | signed |
+| `addu rx3 rx1 rx2` | 0x05 | `rx3 = rx1 + rx2` | unsigned |
+| `subu rx3 rx1 rx2` | 0x06 | `rx3 = rx1 - rx2` | unsigned |
+| `mulu rx3 rx1 rx2` | 0x07 | `up:rx3 = rx1 * rx2` | unsigned |
+| `divu rx3 rx1 rx2` | 0x08 | `up:rx3 = rx1 / rx2` | unsigned |
+| `blt rx3 rx1 rx2` | 0x09 | `rx3 = rx1 <<(rx2)` | `rx2` is read unsigned |
+| `abr rx3 rx1 rx2` | 0x0A | `SE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
+| `zbr rx3 rx1 rx2` | 0x0B | `ZE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
+| `and rx3 rx1 rx2` | 0x0C | `rx3 = rx1 & rx2` | |
+| `or rx3 rx1 rx2`  | 0x0D | `rx3 = rx1 \| rx2` | |
+| `xor rx3 rx1 rx2` | 0x0E | `rx3 = rx1 ^ rx2` | |
+| `eq rx1 rx2` | 0x0F | `'if = rx1 == rx2` | |
+| `gt rx1 rx2` | 0x10 | `'if = rx1 > rx2` | |
+| `lt rx1 rx2` | 0x11 | `'if = rx1 < rx2` | |
+| `eqx rx3 rx1 rx2` | 0x12 | `rx3 = rx1 == rx2` | |
+| `gtx rx3 rx1 rx2` | 0x13 | `rx3 = rx1 > rx2` | |
+| `ltx rx3 rx1 rx2` | 0x14 | `rx3 = rx1 < rx2` | |
+| `addf rx3 rx1 rx2` | 0x15 | `rx3 = rx1 + rx2` | floating point |
+| `subf rx3 rx1 rx2` | 0x16 | `rx3 = rx1 - rx2` | floating point |
+| `mulf rx3 rx1 rx2` | 0x17 | `up:rx3 = rx1 * rx2` | floating point |
+| `divf rx3 rx1 rx2` | 0x18 | `up:rx3 = rx1 / rx2` | floating point |
 
-## I-Type Instructions
-
-```
-                imm |     rd |    rsl | fcode | opcode
-0000 0000 0000 0000 |  00000 |  00000 |     0 |  00000
-```
-- `opcode` and `fcode` are used to determine the operation performed.
-- `rsl` is a register determining the left operand of the instruction. 
-- `rd` determines the destination register that the instruction result is stored in.
-- `imm` is used as a 16-bit static number passed into the right operand of the instruction.
-
-### Instruction set
-
-| Name | `opcode` | `fcode` | Description | Condition flags |
-|--|--|--|--|--|
-| `lui` | 00001 | 0 | Loads `imm` into the upper 16 bits of `rd`. Sets the lower 16 bits to 0. | |\
-| `addi` | 00010 | 0 | Computes `rsl + imm` for integers, sign-extending as needed and stores the result in `rd`. | `O`, `N`, `P` |
-| `zaddi` | 00010 | 1 | Computes `rsl + imm` for integers, zero-extending as needed and stores the result in `rd`. | `O`, `N`, `P` |
-| `faddi` | 00100 | 0 | Computes `rsl + imm` for floats, storing the result in `rd`. | `O`, `N`, `P` |
-| `subi` | 00101 | 0 | Computes `rsl - imm` for integers, sign-extending as needed and stores the result in `rd`. | `O`, `N`, `P` |
-| `zsubi` | 00101 | 1 | Computes `rsl - imm` for integers, zero-extending as needed and stores the result in `rd`. | `O`, `N`, `P` |
-| `fsubi` | 00110 | 0 | Computes `rsl - imm` for floats, storing the result in `rd`. | `O`, `N`, `P` |
-| `muli` | 00111 | 0 | Computes `rsl * imm` for signed integers and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
-| `umuli` | 00111 | 1 | Computes `rsl * imm` for unsigned integers and stores the results in `rd` and `-hi`. | `O`, `N`, `P` |
-| `andi` | 01000 | 0 | Computes `rsl & SE(imm)` and stores the result in `rd`. | |
-| `zandi` | 01000 | 1 | Computes `rsl & ZE(imm)` and stores the result in `rd`. | |
-| `ori` | 01001 | 0 | Computes `rsl \| SE(imm)` and stores the result in `rd`. | |
-| `zori` | 01001 | 1 | Computes `rsl \| ZE(imm)` and stores the result in `rd`. | |
-| `xori` | 01010 | 0 | Computes `rsl ^ SE(imm)` and stores the result in `rd`. | |
-| `zxori` | 01010 | 1 | Computes `rsl ^ ZE(imm)` and stores the result in `rd`. | |
-
-## J-Type Instructions:
+### Code 2 Instructions
 
 ```
-    mask |    rsr |   rsl |    rsj | instr | opcode
-00 FSPNO |  00000 | 00000 |  00000 | 00000 |  00000
-```
-- `opcode` determines that this instruction is an J-Type. It is always set to 10000. 
-- `instr` is used to determine the operation performed.
-- `rsj` is the register who's address the instruction jumps to.
-- `rsl` and `rsr` are registers determining the left and right operands of the instruction respectively. 
-  Some operations only have a left operand. In these cases, `rsr` is set to `00000`.
-- `mask` is used as a 12-bit static mask used to check condition flags. Each letter corresponds to a byte
-
-For better readability, creating the condition mask for jc instructions can be done using the literal condition letters. For example the instruction
-```
-jc -t1 PS
-```
-will jump to the address at `-t1` if `P` or `S` flags are active (the literal mask is `0000 000 01100`).
-
-| Name | `instr` | Description |
-|--|--|--|
-| `j` | 00001 | Unconditional jump to address stored at `rsj`. |
-| `jc` | 00010 | Jump to `rsj` if `-cond & ZE(cond) > 0`. |
-| `jeq` | 00011 | Jump to `rsj` if `rsl` and `rsr` are equal. |
-
-## Syscall
-
-```
-                  ign |  rsid | opcode
-0 0000 0000 0000 0000 | 00000 |  00000
+0        6     11     16                       32
+| opcode | Rx 1 | Rx 2 | Immediate (imm)        |
 ```
 
-- `opcode` determines that this instruction is an syscall. It is always set to 11000. 
-- `rsid` uses its stored value to identify the syscall type.
-- `ign` are ignored bits.
+| Name | `opcode` | Description | Notes |
+|--|--|--|--|
+| `addi rx2 rx1 imm` | 0x02 | `rx2 = rx1 + SE(imm)` | signed |
+| `subi rx2 rx1 imm` | 0x03 | `rx2 = rx1 - SE(imm)` | signed |
+| `adui rx2 rx1 imm` | 0x04 | `rx2 = rx1 + ZE(imm)` | unsigned |
+| `sbui rx2 rx1 imm` | 0x05 | `rx2 = rx1 - ZE(imm)` | unsigned |
+| `blti rx2 rx1 imm` | 0x06 | `rx2 = rx1 <<(imm)` | `imm` is read unsigned |
+| `abri rx2 rx1 imm` | 0x07 | `SE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
+| `zbri rx2 rx1 imm` | 0x08 | `ZE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
+| `andi rx2 rx1 imm` | 0x09 | `rx2 = rx1 & ZE(imm)` | |
+| `ori rx2 rx1 imm`  | 0x0A | `rx2 = rx1 \| ZE(imm)` | |
+| `xori rx2 rx1 imm` | 0x0B | `rx2 = rx1 ^ ZE(imm)` | |
+| `lw rx2 rx1` | 0x0C | read word from memory pointed to by `rx1` into `rx2` | |
+| `lh rx2 rx1` | 0x0D | read half-word from memory pointed to by `rx1` into lower 16 bits of `rx2` | Sets upper 16 bits of `rx2` to 0 |
+| `lb rx2 rx1` | 0x0E | read byte from memory pointed to by `rx1` into lower 8 bits of `rx2` | Sets upper 24 bits of `rx2` to 0 |
+| `sw rx2 rx1` | 0x0F | store the value of `rx1` into word of memory pointed to by `rx2` | |
+| `sh rx2 rx1` | 0x10 | store the lower 16 bits value of `rx1` into half-word of memory pointed to by `rx2` | |
+| `sb rx2 rx1` | 0x11 | store the lower 8 bits value of `rx1` into byte of memory pointed to by `rx2` | |
+| `adfi rx2 rx1 imm` | 0x12 | `rx2 = rx1 + ZE(imm)` | floating point |
+| `sbfi rx2 rx1 imm` | 0x13 | `rx2 = rx1 - ZE(imm)` | floating point |
 
-Syscalls return control back to the operating system. Values from `-f3` to `-f8` may be taken in depending on what the syscall does. Syscalls set the `S` flag on their success, and `F` on their failure.
-Syscalls are always called using the `call` instruction.
-
-| rsid | Registers taken | Description |
-|--|--|--|
-| 0x10000000 | `-f3` | Prints the values in `-f3` to the system |
-
-## Pseudo-Instructions
-
-Instructions that translate directly to other instructions.
-
-- `jt`
-Jumps to a defined tag.
-```
-    ...
-tag:   # at address 0xAAAABBBB
-    add -t1 -t1 -t2
-    ja tag
-```
-translates to
+### Code 1 instructions
 
 ```
-tag:
-    add -t1 -t1 -t2
-    lui -aa 0xAAAA
-    ori -aa -aa 0xBBBB
-    jt -aa
+0        6     11     16                       32   
+| opcode | func | Rx 1 | immediate (imm)        |
 ```
 
-- `la`
-Loads the address of a variable into a register. If the value is a string or array, it loads the address of the first element.
+All code 1 instructions have an opcode of `0x000F`.
+
+| Name | `func` | Description | Notes |
+|--|--|--|--|
+| `ldu rx1 imm` | 0x01 | set upper 16 bits of value to `imm`. Set lower 16 bits to 0. | |
+| `jr`  | 0x02 | jump to `'tg` | |
+| `jrc` | 0x03 | jump to `'tg` if `'if` | |
+| `jrcx rx1` | 0x04 | jump to `'tg` if `rx1` | |
+| `push rx1` | 0x05 | store the value of `rx1` into memory pointed to by `'sp`, then increment it by a word. | |
+| `pop rx1` | 0x06 | decrement `'sp` by a word, then read the word pointed to by `'sp` into `rx1` | |
+| `zero rx1` | 0x07 | set value of `rx1` to 0 | |
+| `sys imm` | 0x08 | Run a syscall with code imm | |
+
+### Pseudo-Instructions
+
+- `MEM(var)` is short form for the memory address of a variable name. This is deduced to an immediate by the assembler.
+- `XX:..` is short form for the first `XX` bits of a word.
+- `..:XX` is short form for the last `XX` bits of a word.
+
+#### Instruction list
+- `la 'a $var`
 ```
-.data:
-    .BYTE byte 1
-    .DOUBLE val 42   # at address 0x1000004
-
-.main:
-    la -t1 val
+ldu 'a 16:MEM(var)
+ori 'a 'a MEM(var):16
 ```
-translates to
+- `load 'a imm_32`
 ```
-.data:
-    .DOUBLE val 42
-
-.main:
-    lui -aa 0x1000
-    ori -t1 -aa 0x0004
+ldu 'a 16:imm_32
+ori 'a 'a imm_32:16
 ```
-
-# Data Section
-
-The data section, defined by the instructions under `.data:`, specify the details global variables and heap allocated space to be reserved before the program begins.
-
-Data storage instructions are represented in two parts:
-
-A 1-byte identifier that represent how to read the data into memory, and data bytes of variable length that will be stored in memory. 
-Memory storage begins at the virtual memory address 0x10, or 16 bytes into the reserved memory. 
-
-These come of the types:
-
-| Name | Code | Description |
-|--|--|--|
-| `.CHAR` | 0x01 | Read the next byte into memory. |
-| `.WORD` | 0x02 | Read the next 4 bytes into memory. |
-| `.DOUBLE` | 0x05 | Read the next 8 bytes into memory. |
-| `.STRING` | 0x03 | Represented as a char array, this reads bytes into memory until it reaches a NULL (0x00) byte. |
-| `.BYTES` | 0x04 Reserves the given number of bytes in memory. This does not initialize any of these bytes. |
-
-As an example, the bytecode (represented in hex)
+- `lwv 'a $var`, `lhv 'a $var`, `lbv 'a $var`
 ```
- 02 00 00 01 1A 03 48 65 6C 6C 6F 20 57 6F 72 6C 64 21 00 
+ldu 'asm 16:MEM(var)
+ori 'asm 'asm MEM(var):16
+[lw | lh | lb] 'a 'asm
 ```
-Is represented as 
+- `swv 'a $var`, `shv 'a $var`, `sbv 'a $var`
 ```
-.WORD var1 282
-.STRING var2 "Hello World!"
+ldu 'asm 16:MEM(var)
+ori 'asm 'a MEM(var):16
+[sw | sh | sb] 'asm 'a
 ```
-
+- `j #link`, `jc #link`, `jcx 'a #link`
+```
+ldu 'tg 16:MEM(link)
+ori 'tg 'tg MEM(link):16
+[jr | jrc | jrcx 'a ]
+```
