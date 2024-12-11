@@ -1,5 +1,5 @@
 # Specifications
-Grassroots Assembly (GA) is a little endian assembly language based on a 32-bit architecture.
+Grassroots Assembly (GA) is a big endian assembly language based on a 32-bit architecture.
 
 The goals of this sheet is to inform the bytecode details of the language and to act as a reference for the different instructions and registers.
 
@@ -83,6 +83,7 @@ The only reserved link name is `main`, which marks the beginning of the code sec
 ## Macros
 
 Macros are inlined, replaced with their definitions, by the assembler. Macros must be defined before the start of the code section.
+Some macros are system defined to a specific value.
 
 ```
 !PI 0f3.14
@@ -91,12 +92,6 @@ main:
     load 'a PI        ; Inlined into [load 'a 0f3.14]
     ...
 ```
-
-The following is a list of language-defined macros and the values they map to.
-| Macro | Definition | Notes |
-|--|--|--|
-| EXIT | 0x00 | Used for syscalls |
-| PRINT | 0x01 | Used for syscalls |
 
 # Code Section
 
@@ -129,63 +124,12 @@ Registers are defined with 5 bit addresses, giving us 32 total possible register
 
 All code 3 instructions have an opcode of 0x01.
 
-- `SE(..)` is short form for a result that is sign extended into its register.
-- `ZE(..)` is short form for a result that is zero-extended into its register.
-
-| Name | `func` | Description | Notes |
-|--|--|--|--|
-| `add rx3 rx1 rx2` | 0x01 | `rx3 = rx1 + rx2` | signed |
-| `sub rx3 rx1 rx2` | 0x02 | `rx3 = rx1 - rx2` | signed |
-| `mul rx3 rx1 rx2` | 0x03 | `up:rx3 = rx1 * rx2` | signed |
-| `div rx3 rx1 rx2` | 0x04 | `up:rx3 = rx1 / rx2` | signed |
-| `addu rx3 rx1 rx2` | 0x05 | `rx3 = rx1 + rx2` | unsigned |
-| `subu rx3 rx1 rx2` | 0x06 | `rx3 = rx1 - rx2` | unsigned |
-| `mulu rx3 rx1 rx2` | 0x07 | `up:rx3 = rx1 * rx2` | unsigned |
-| `divu rx3 rx1 rx2` | 0x08 | `up:rx3 = rx1 / rx2` | unsigned |
-| `blt rx3 rx1 rx2` | 0x09 | `rx3 = rx1 <<(rx2)` | `rx2` is read unsigned |
-| `abr rx3 rx1 rx2` | 0x0A | `SE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
-| `zbr rx3 rx1 rx2` | 0x0B | `ZE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
-| `and rx3 rx1 rx2` | 0x0C | `rx3 = rx1 & rx2` | |
-| `or rx3 rx1 rx2`  | 0x0D | `rx3 = rx1 \| rx2` | |
-| `xor rx3 rx1 rx2` | 0x0E | `rx3 = rx1 ^ rx2` | |
-| `eq rx1 rx2` | 0x0F | `'if = rx1 == rx2` | |
-| `gt rx1 rx2` | 0x10 | `'if = rx1 > rx2` | |
-| `lt rx1 rx2` | 0x11 | `'if = rx1 < rx2` | |
-| `eqx rx3 rx1 rx2` | 0x12 | `rx3 = rx1 == rx2` | |
-| `gtx rx3 rx1 rx2` | 0x13 | `rx3 = rx1 > rx2` | |
-| `ltx rx3 rx1 rx2` | 0x14 | `rx3 = rx1 < rx2` | |
-| `addf rx3 rx1 rx2` | 0x15 | `rx3 = rx1 + rx2` | floating point |
-| `subf rx3 rx1 rx2` | 0x16 | `rx3 = rx1 - rx2` | floating point |
-| `mulf rx3 rx1 rx2` | 0x17 | `up:rx3 = rx1 * rx2` | floating point |
-| `divf rx3 rx1 rx2` | 0x18 | `up:rx3 = rx1 / rx2` | floating point |
-
 ### Code 2 Instructions
 
 ```
 0        6     11     16                       32
 | opcode | Rx 1 | Rx 2 | Immediate (imm)        |
 ```
-
-| Name | `opcode` | Description | Notes |
-|--|--|--|--|
-| `addi rx2 rx1 imm` | 0x02 | `rx2 = rx1 + SE(imm)` | signed |
-| `subi rx2 rx1 imm` | 0x03 | `rx2 = rx1 - SE(imm)` | signed |
-| `adui rx2 rx1 imm` | 0x04 | `rx2 = rx1 + ZE(imm)` | unsigned |
-| `sbui rx2 rx1 imm` | 0x05 | `rx2 = rx1 - ZE(imm)` | unsigned |
-| `blti rx2 rx1 imm` | 0x06 | `rx2 = rx1 <<(imm)` | `imm` is read unsigned |
-| `abri rx2 rx1 imm` | 0x07 | `SE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
-| `zbri rx2 rx1 imm` | 0x08 | `ZE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
-| `andi rx2 rx1 imm` | 0x09 | `rx2 = rx1 & ZE(imm)` | |
-| `ori rx2 rx1 imm`  | 0x0A | `rx2 = rx1 \| ZE(imm)` | |
-| `xori rx2 rx1 imm` | 0x0B | `rx2 = rx1 ^ ZE(imm)` | |
-| `lw rx2 rx1` | 0x0C | read word from memory pointed to by `rx1` into `rx2` | |
-| `lh rx2 rx1` | 0x0D | read half-word from memory pointed to by `rx1` into lower 16 bits of `rx2` | Sets upper 16 bits of `rx2` to 0 |
-| `lb rx2 rx1` | 0x0E | read byte from memory pointed to by `rx1` into lower 8 bits of `rx2` | Sets upper 24 bits of `rx2` to 0 |
-| `sw rx2 rx1` | 0x0F | store the value of `rx1` into word of memory pointed to by `rx2` | |
-| `sh rx2 rx1` | 0x10 | store the lower 16 bits value of `rx1` into half-word of memory pointed to by `rx2` | |
-| `sb rx2 rx1` | 0x11 | store the lower 8 bits value of `rx1` into byte of memory pointed to by `rx2` | |
-| `adfi rx2 rx1 imm` | 0x12 | `rx2 = rx1 + ZE(imm)` | floating point |
-| `sbfi rx2 rx1 imm` | 0x13 | `rx2 = rx1 - ZE(imm)` | floating point |
 
 ### Code 1 instructions
 
@@ -196,49 +140,6 @@ All code 3 instructions have an opcode of 0x01.
 
 All code 1 instructions have an opcode of `0x0F`.
 
-| Name | `func` | Description | Notes |
-|--|--|--|--|
-| `ldu rx1 imm` | 0x01 | set upper 16 bits of value to `imm`. Set lower 16 bits to 0. | |
-| `jr`  | 0x02 | jump to `'tg` | |
-| `jrc` | 0x03 | jump to `'tg` if `'if` | |
-| `jrcx rx1` | 0x04 | jump to `'tg` if `rx1` | |
-| `push rx1` | 0x05 | store the value of `rx1` into memory pointed to by `'sp`, then increment it by a word. | |
-| `pop rx1` | 0x06 | decrement `'sp` by a word, then read the word pointed to by `'sp` into `rx1` | |
-| `zero rx1` | 0x07 | set value of `rx1` to 0 | |
-| `sys imm` | 0x08 | Run a syscall with code imm | |
-
 ### Pseudo-Instructions
 
-- `MEM(var)` is short form for the memory address of a variable name. This is deduced to an immediate by the assembler.
-- `XX:..` is short form for the first `XX` bits of a word.
-- `..:XX` is short form for the last `XX` bits of a word.
-
-#### Instruction list
-- `la 'a $var`
-```
-ldu 'a 16:MEM(var)
-ori 'a 'a MEM(var):16
-```
-- `load 'a imm_32`
-```
-ldu 'a 16:imm_32
-ori 'a 'a imm_32:16
-```
-- `lwv 'a $var`, `lhv 'a $var`, `lbv 'a $var`
-```
-ldu 'asm 16:MEM(var)
-ori 'asm 'asm MEM(var):16
-[lw | lh | lb] 'a 'asm
-```
-- `swv 'a $var`, `shv 'a $var`, `sbv 'a $var`
-```
-ldu 'asm 16:MEM(var)
-ori 'asm 'a MEM(var):16
-[sw | sh | sb] 'asm 'a
-```
-- `j #link`, `jc #link`, `jcx 'a #link`
-```
-ldu 'tg 16:MEM(link)
-ori 'tg 'tg MEM(link):16
-[jr | jrc | jrcx 'a ]
-```
+Pseudo instructions exist for developer ease-of-use, and are resolved by the assembler into their constituent instructions.
