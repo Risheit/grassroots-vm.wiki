@@ -15,17 +15,21 @@ main:
     zero 'srg                ; Set 'srg to 0.
     sys EXIT                 ; Syscall to end the program and return the code in 'srg
 ```
-This maps into a binary file. We're displaying extra memory address numbers, line breaks and adding additional comments in [..] for readability. These values won't be in the raw file.
+This maps into the GBC: (We're displaying extra memory address numbers, line breaks and adding additional comments in [..] for readability. These values won't be in the raw file.)
 ```
 ...Previous File Metadata...                       [See the GBC File Specifications doc for more info]
 0x0100: 01001000 01100101 01101100 01101100
 0x0101: 01101111 00100000 01010111 01101111
-0x0110: 01110010 01101100 01100100 00100001
-0x0111: 00001010 00000000 00000000 00000000        [0x0100 to 0x0111 stores the "Hello World!\n" string]
-.....
-0x8000: 
+0x0102: 01110010 01101100 01100100 00100001
+0x0103: 00001010 00000000 00000000 00000000        [0x0100 to 0x0111 stores the "Hello World!\n" string]
 
+.....                                              [Skipping to code section]
 
+0x1000: 00111100 00110011 00000000 00000000        [load upper 16 bits of 0x0100 (0x0000) into 'srg, first part of la instruction]
+0x1001: 00101010 01110011 00000001 00000000        [OR the lower 16 bits of 0x100 (0x0100) into 'srg, second part of la instruction]
+0x1002: 00111101 00000000 00000000 00000001        [sys PRINT. Print will read starting from 0x0100 until it hits a 0x0000 character]
+0x1003: 00111100 11110011 00000000 00000000        [zero 'srg]
+0x1004: 00111101 00000000 00000000 00000000        [sys EXIT. The virtual machine will stop reading here]
 ...Further File Metadata...
 ```
 
