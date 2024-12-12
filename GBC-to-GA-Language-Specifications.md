@@ -83,7 +83,7 @@ The only reserved link name is `main`, which marks the beginning of the code sec
 ## Macros
 
 Macros are inlined, replaced with their definitions, by the assembler. Macros must be defined before the start of the code section.
-Some macros are system defined to a specific value.
+Some macros are system defined to a specific value, see [[GA Instructions ‐ Assembler Macros]] for a list.
 
 ```
 !PI 0f3.14
@@ -123,6 +123,7 @@ Registers are defined with 5 bit addresses, giving us 32 total possible register
 ```
 
 All code 3 instructions have an opcode of 0x01.
+See [[GA Instructions ‐ Code 3]] for a list.
 
 ### Code 2 Instructions
 
@@ -130,6 +131,8 @@ All code 3 instructions have an opcode of 0x01.
 0        6     11     16                       32
 | opcode | Rx 1 | Rx 2 | Immediate (imm)        |
 ```
+
+See [[GA Instructions ‐ Code 2]] for a list.
 
 ### Code 1 instructions
 
@@ -139,7 +142,9 @@ All code 3 instructions have an opcode of 0x01.
 ```
 
 All code 1 instructions have an opcode of `0x0F`.
+See [[GA Instructions ‐ Code 1]] for a list.
 
 ### Pseudo-Instructions
 
 Pseudo instructions exist for developer ease-of-use, and are resolved by the assembler into their constituent instructions.
+See [[GA Instructions ‐ Pseudo‐Instructions]] for a list.
