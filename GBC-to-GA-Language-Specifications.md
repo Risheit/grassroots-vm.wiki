@@ -84,9 +84,13 @@ end:
 ```
 The only reserved link name is `main`, which marks the beginning of the code section.
 
+## Comments
+
+Comments are marked by a `;`. All content after a `;` on a line is ignored by the parser.
+
 ## Macros
 
-Macros are inlined, replaced with their definitions, by the assembler. Macros must be defined before the start of the code section.
+Macros are inlined (replaced with their definitions) by the assembler. Macros must be defined before the start of the code section.
 Some macros are system defined to a specific value, see [[GA Instructions ‐ Assembler Macros]] for a list.
 
 ```
