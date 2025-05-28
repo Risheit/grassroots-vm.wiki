@@ -8,9 +8,9 @@
 | `mul rx3 rx1 rx2` | 0x03 | `up:rx3 = rx1 * rx2` | signed |
 | `mulu rx3 rx1 rx2` | 0x04 | `up:rx3 = rx1 * rx2` | unsigned |
 | `div rx3 rx1 rx2` | 0x05 | `rx3 = rx1 / rx2` | |
-| `blt rx3 rx1 rx2` | 0x09 | `rx3 = rx1 <<(rx2)` | `rx2` is read unsigned |
-| `brt rx3 rx1 rx2` | 0x0A | `SE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
-| `brtu rx3 rx1 rx2` | 0x0B | `ZE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
+| `blx rx3 rx1 rx2` | 0x09 | `rx3 = rx1 <<(rx2)` | `rx2` is read unsigned |
+| `brx rx3 rx1 rx2` | 0x0A | `SE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
+| `brxu rx3 rx1 rx2` | 0x0B | `ZE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
 | `and rx3 rx1 rx2` | 0x0C | `rx3 = rx1 & rx2` | |
 | `or rx3 rx1 rx2`  | 0x0D | `rx3 = rx1 \| rx2` | |
 | `xor rx3 rx1 rx2` | 0x0E | `rx3 = rx1 ^ rx2` | |
