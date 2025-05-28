@@ -15,7 +15,7 @@ main:
     zero 'srg                ; Set 'srg to 0.
     sys EXIT                 ; Syscall to end the program and return the code in 'srg
 ```
-This maps into the GBC: (We're displaying extra memory address numbers, line breaks and adding additional comments in [..] for readability. These values won't be in the raw file.)
+This maps into the GBC: (We're displaying extra memory address numbers, line breaks and adding additional comments in [..] for readability. These values won't be in the raw file. Note that the GA commands might not translate exactly into this bytecode, depending on optimizations.)
 ```
 ...Previous File Metadata...                       [See the GBC File Specifications doc for more info]
 0x0100: 01001000 01100101 01101100 01101100        [0x0100 to 0x0111 stores the "Hello World!\n" string]
