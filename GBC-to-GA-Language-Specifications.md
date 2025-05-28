@@ -106,6 +106,7 @@ Registers are defined with 5 bit addresses, giving us 32 total possible register
 - `'ret` (0x0D) is the return argument register. Functions should save return values here.
 - `'up` (0x0E) is the overflow register. Any calculation overflow is stored here.
 - `'0` (0x0F) is the null register. This register is always read as 0, and any writes to it are thrown away.
+When being read by an instruction, any non-zero value inside is considered 'true'.
 - `'if` (0x10) is the cond register. This register is set to all ones if a conditional instruction returns true, and set to all 0s otherwise. When being read by an instruction, any non-zero value inside is considered 'true'.
 - `'tg` (0x11) is the target register. This is the register that contains the address that a jump command will jump to.
 - `'sp` (0x12) is the stack pointer register. 
@@ -113,6 +114,7 @@ Registers are defined with 5 bit addresses, giving us 32 total possible register
 - `'asm` (0x14) is reserved for the assembler for internal use.
 - `'pc` (0x15) is the program counter register.
 - Further register definitions are reserved.
+
 
 ## Instruction Set
 
