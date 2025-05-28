@@ -5,6 +5,9 @@ The goals of this sheet is to inform the bytecode details of the language and to
 
 ## Example
 
+> [!WARNING]
+> This example is out-of-date. While it functions for illustrative purposes, the GBC displayed is inaccurate.
+
 The following GA file prints "Hello World!" To standard out.
 ```
 +greeting "Hello World!\n"        ; Define a null-terminated string 
@@ -16,6 +19,7 @@ main:
     sys EXIT                 ; Syscall to end the program and return the code in 'srg
 ```
 This maps into the GBC: (We're displaying extra memory address numbers, line breaks and adding additional comments in [..] for readability. These values won't be in the raw file. Note that the GA commands might not translate exactly into this bytecode, depending on optimizations.)
+
 ```
 ...Previous File Metadata...                       [See the GBC File Specifications doc for more info]
 0x0100: 01001000 01100101 01101100 01101100        [0x0100 to 0x0111 stores the "Hello World!\n" string]
@@ -28,8 +32,8 @@ This maps into the GBC: (We're displaying extra memory address numbers, line bre
 0x1000: 00111100 00110011 00000000 00000000        [load upper 16 bits of 0x0100 (0x0000) into 'srg, first part of la instruction]
 0x1004: 00101010 01110011 00000001 00000000        [OR the lower 16 bits of 0x100 (0x0100) into 'srg, second part of la instruction]
 0x1008: 00111101 00000000 00000000 00000001        [sys PRINT. Print will read starting from 0x0100 until it hits a 0x0000 character]
-0x100C: 00111100 11110011 00000000 00000000        [zero 'srg]
-0x1010: 00111101 00000000 00000000 00000000        [sys EXIT. The virtual machine will stop reading here]
+0x100C: 11111100 11110011 00000000 00000000        [zero 'srg]
+0x1010: 11111101 00000000 00000000 00000000        [sys EXIT. The virtual machine will stop reading here]
 ...Further File Metadata...
 ```
 
@@ -143,7 +147,7 @@ See [[GA Instructions ‐ Code 2]] for a list.
 | immediate (imm) | rx1 | func | opcode |
 ```
 
-All code 1 instructions have an opcode of `0x0F`.
+All code 1 instructions have an opcode of `0x3F`.
 See [[GA Instructions ‐ Code 1]] for a list.
 
 ### Pseudo-Instructions
