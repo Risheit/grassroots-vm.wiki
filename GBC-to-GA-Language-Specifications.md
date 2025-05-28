@@ -120,8 +120,8 @@ When being read by an instruction, any non-zero value inside is considered 'true
 
 ### Code 3 Instructions
 ```
-0        6     14         17     22     27     32
-| opcode | func | reserved | Rx 1 | Rx 2 | Rx 3 |
+32   27    22    17    14      6        0
+| rx3 | rx2 | rx1 | 000 | func | opcode |
 ```
 
 All code 3 instructions have an opcode of 0x01.
@@ -130,8 +130,8 @@ See [[GA Instructions ‐ Code 3]] for a list.
 ### Code 2 Instructions
 
 ```
-0        6     11     16                       32
-| opcode | Rx 1 | Rx 2 | Immediate (imm)        |
+32               16    11     6        0
+| immediate (imm) | rx2 | rx1 | opcode |
 ```
 
 See [[GA Instructions ‐ Code 2]] for a list.
@@ -139,8 +139,8 @@ See [[GA Instructions ‐ Code 2]] for a list.
 ### Code 1 instructions
 
 ```
-0        6     11     16                       32   
-| opcode | func | Rx 1 | immediate (imm)        |
+32               16    11      6        0
+| immediate (imm) | rx1 | func | opcode |
 ```
 
 All code 1 instructions have an opcode of `0x0F`.
