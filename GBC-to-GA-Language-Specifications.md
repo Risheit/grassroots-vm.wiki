@@ -101,8 +101,8 @@ The code section, defined by the instructions under `.main:`, specify the detail
 
 Registers are defined with 5 bit addresses, giving us 32 total possible registers.
 
-- `'ax` (0x01) to `'hx` (0x08), the named registers. These are callee saved free-use registers.
-- `'sax` (0x09) to `'sdx` (0x0C), the saved registers. These are caller saved free-use registers.
+- `'ax` (0x01) to `'hx` (0x08), the named registers. These are caller saved free-use registers.
+- `'sax` (0x09) to `'sdx` (0x0C), the saved registers. These are callee saved free-use registers.
 - `'ret` (0x0D) is the return argument register. Functions should save return values here.
 - `'up` (0x0E) is the overflow register. Any calculation overflow is stored here.
 - `'0` (0x0F) is the null register. This register is always read as 0, and any writes to it are thrown away.
