@@ -77,7 +77,7 @@ main:
 repeat:
     add 'a 'a 1        ; Increment 'a by 1
     gt 'a 'b
-    jc repeat          ; Jump to [repeat] until 'a > 0xFFFE
+    jc #repeat          ; Jump to [repeat] until 'a > 0xFFFE
 end:
     zero 'srg
     sys EXIT           ; Exit with code 0
