@@ -41,7 +41,7 @@ For the GVM, all semantic versioning rules apply.
 
 ## Instruction Start Address (`instr_start`)
 
-Identifies the memory offset (relative to the beginning of the file) at which the code section begins.
+Identifies the virtual memory offset (relative to the beginning of the file at virtual address 0) at which the code section begins.
 
 ## Data Section (`data`)
 
