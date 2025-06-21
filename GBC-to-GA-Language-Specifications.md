@@ -12,7 +12,7 @@ The following GA file prints "Hello World!" To standard out.
 ```
 +greeting "Hello World!\n"        ; Define a null-terminated string 
 
-.main:
+.main
     la 'srg $greeting        ; Load the starting address of the string into 'srg
     sys PRINT                ; Print syscall that prints the null-terminated string at 'srg
     zero 'srg                ; Set 'srg to 0.
@@ -42,9 +42,11 @@ This maps into the GBC: (We're displaying extra memory address numbers, line bre
 
 ## Terminology
 
-- Links are breakpoints suffixed with a colon on creation (`link:`), and referenced with a # (`#link`). These are resolved by the assembler into the memory address of the following instructions.
+- Links are breakpoints prefixed with a period on creation (`.link`), and referenced with a hash (`#link`). These are resolved by the assembler into the memory address of the following instructions.
 - Variables are prefixed with `+` on creation (`+var`) and loaded before the main section, and referenced with a $ (`$var`). These are resolved by the assembler into the memory address marking the start of that variable.
-- Macros are prefixed with a `!` on creation (`!DEFINE`) and must always be all caps. These are resolved by the assembler into their definitions.
+- Macros are prefixed with a `!` on creation (`!DEFINE`). These are resolved by the assembler into their definitions.
+
+Links, variables, and macros must begin with an alphabetic character, and can only contain alpha-numeric characters and `_`. 
 
 ## Numerical types
 
@@ -71,14 +73,14 @@ The possible data values are:
 
 Links mark sections of code, and can be jumped to using `j`, `jc`, or `jcx`. 
 ```
-.main:
+.main
     zero 'a            ; Whether a register is initialized as 0 implementation-defined by the VM. For explicitness we're doing it here.
     load 'b 0xFFFE
-.repeat:
+.repeat
     add 'a 'a 1        ; Increment 'a by 1
     gt 'a 'b
     jc #repeat          ; Jump to [repeat] until 'a > 0xFFFE
-.end:
+.end
     zero 'srg
     sys EXIT           ; Exit with code 0
 ```
@@ -90,20 +92,22 @@ Comments are marked by a `;`. All content after a `;` on a line is ignored by th
 
 ## Macros
 
-Macros are inlined (replaced with their definitions) by the assembler. Macros must be defined before the start of the code section.
+Macros are inlined (replaced with their definitions) by the assembler. Macros can be defined anywhere, but cannot be redefined, and references to a macro must come after its definition in a file.
+
+
 Some macros are system defined to a specific value, see [[GA Instructions ‐ Assembler Macros]] for a list.
 
 ```
 !PI 0f3.14
 
-.main:
+.main
     load 'a PI        ; Inlined into [load 'a 0f3.14]
     ...
 ```
 
 # Code Section
 
-The code section, defined by the instructions under `.main:`, specify the details about the instructions to be executed by the program. 
+The code section, defined by the instructions under `.main`, specify the details about the instructions to be executed by the program. 
 
 ## Registers
 
