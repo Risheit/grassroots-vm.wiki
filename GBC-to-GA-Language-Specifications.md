@@ -12,7 +12,7 @@ The following GA file prints "Hello World!" To standard out.
 ```
 +greeting "Hello World!\n"        ; Define a null-terminated string 
 
-main:
+.main:
     la 'srg $greeting        ; Load the starting address of the string into 'srg
     sys PRINT                ; Print syscall that prints the null-terminated string at 'srg
     zero 'srg                ; Set 'srg to 0.
@@ -71,14 +71,14 @@ The possible data values are:
 
 Links mark sections of code, and can be jumped to using `j`, `jc`, or `jcx`. 
 ```
-main:
+.main:
     zero 'a            ; Whether a register is initialized as 0 implementation-defined by the VM. For explicitness we're doing it here.
     load 'b 0xFFFE
-repeat:
+.repeat:
     add 'a 'a 1        ; Increment 'a by 1
     gt 'a 'b
     jc #repeat          ; Jump to [repeat] until 'a > 0xFFFE
-end:
+.end:
     zero 'srg
     sys EXIT           ; Exit with code 0
 ```
@@ -96,7 +96,7 @@ Some macros are system defined to a specific value, see [[GA Instructions ‐ As
 ```
 !PI 0f3.14
 
-main:
+.main:
     load 'a PI        ; Inlined into [load 'a 0f3.14]
     ...
 ```
