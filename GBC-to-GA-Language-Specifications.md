@@ -136,7 +136,7 @@ When being read by an instruction, any non-zero value inside is considered 'true
 | rx3 | rx2 | rx1 | 000 | func | opcode |
 ```
 
-All code 3 instructions have an opcode of 0x01.
+All code 3 instructions have an opcode of 0x00.
 See [[GA Instructions ‐ Code 3]] for a list.
 
 ### Code 2 Instructions
