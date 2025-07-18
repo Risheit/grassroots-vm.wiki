@@ -132,7 +132,7 @@ When being read by an instruction, any non-zero value inside is considered 'true
 
 ### Code 3 Instructions
 ```
-32   27    22    17    14      6        0
+ 32    27    22    17    14     6       0
 | rx3 | rx2 | rx1 | 000 | func | opcode |
 ```
 
@@ -142,7 +142,7 @@ See [[GA Instructions ‐ Code 3]] for a list.
 ### Code 2 Instructions
 
 ```
-32               16    11     6        0
+ 32                16    11    6       0
 | immediate (imm) | rx2 | rx1 | opcode |
 ```
 
@@ -151,7 +151,7 @@ See [[GA Instructions ‐ Code 2]] for a list.
 ### Code 1 instructions
 
 ```
-32               16    11      6        0
+ 32                16    11     6       0
 | immediate (imm) | rx1 | func | opcode |
 ```
 
