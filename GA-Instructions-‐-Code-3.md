@@ -1,3 +1,6 @@
+> [!note]
+> All code 3 instructions have an opcode of 0x00.
+
 - `SE(..)` is short form for a result that is sign extended into its register.
 - `ZE(..)` is short form for a result that is zero-extended into its register.
 
