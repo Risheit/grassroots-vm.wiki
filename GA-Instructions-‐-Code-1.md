@@ -1,3 +1,6 @@
+> [!note]
+> All code 1 instructions have an opcode of 0x3F.
+
 | Name | `func` | Description | Notes |
 |--|--|--|--|
 | `ldu rx1 imm` | 0x01 | set upper 16 bits of value to `imm`. Set lower 16 bits to 0. | |
