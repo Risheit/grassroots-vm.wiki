@@ -94,8 +94,7 @@ Comments are marked by a `;`. All content after a `;` on a line is ignored by th
 
 Macros are inlined (replaced with their definitions) by the assembler. Macros can be defined anywhere, but cannot be redefined, and references to a macro must come after its definition in a file.
 
-
-Some macros are system defined to a specific value, see [[GA Instructions ‐ Assembler Macros]] for a list.
+See the end of this page for a list of system-defined macros.
 
 ```
 !PI 0f3.14
@@ -251,3 +250,10 @@ ldu 'tg 16:MEM(link)
 ori 'tg 'tg MEM(link):16
 [jr | jrc | jrcx 'a ]
 ```
+
+### System-defined Macros
+| Macro | Definition | Notes |
+|--|--|--|
+| EXIT | 0x00 | Used for syscalls |
+| PRINT | 0x01 | Used for syscalls |
+
