@@ -45,11 +45,11 @@ Identifies the virtual memory offset (relative to the beginning of the file at v
 
 ## Data Section (`data`)
 
-Contains static memory data in bytes. See [[GBC to GA Language Specifications]] for more information on data fields.
+Contains static memory data in bytes. See [[GA 1.0.0 Language Specifications]] for more information on data fields.
 
 ## Code Section (`instr`)
 
-Contains series of 32-bit instructions. See [[GBC to GA Language Specifications]] for more information on instruction types.
+Contains series of 32-bit instructions. See [[GA 1.0.0 Language Specifications]] for more information on instruction types.
 
 
 
