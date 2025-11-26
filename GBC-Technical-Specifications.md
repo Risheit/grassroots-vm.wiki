@@ -1,5 +1,5 @@
 > [!IMPORTANT]
-> This reflects GBC 1.1.0 Language specification. 
+> This reflects GBC 0.1.0 Language specification. 
 > For previous versions, see [[Legacy Language Specifications]].
 
 # Specifications
@@ -49,11 +49,11 @@ Identifies the virtual memory offset (relative to the beginning of the file at v
 
 ## Data Section (`data`)
 
-Contains static memory data in bytes. See [[GA 1.0.0 Language Specifications]] for more information on data fields in GA.
+Contains static memory data in bytes.
 
 ## Code Section (`instr`)
 
-Contains series of 32-bit instructions. See [[GA 1.0.0 Language Specifications]] for more information on instruction types in GA.
+Contains series of 32-bit instructions.
 
 ### Bytecode reference for instructions
 #### Code 1
@@ -98,11 +98,11 @@ Contains series of 32-bit instructions. See [[GA 1.0.0 Language Specifications]]
 | `lh rx2 rx1` | 0x0D |
 | `lb rx2 rx1` | 0x0E |
 | `sw rx2 rx1` | 0x0F |
-| `sh rx2 rx1` | 0x10 |
-| `sb rx2 rx1` | 0x11 |
-| `eq rx3 rx1` | 0x12 |
-| `gt rx3 rx1` | 0x13 |
-| `lt rx3 rx1` | 0x14 |
+| `sh rx2 rx1` | 0x11 |
+| `sb rx2 rx1` | 0x12 |
+| `eq rx3 rx1` | 0x13 |
+| `gt rx3 rx1` | 0x14 |
+| `lt rx3 rx1` | 0x15 |
 
 
 #### Code 3
@@ -139,9 +139,11 @@ Contains series of 32-bit instructions. See [[GA 1.0.0 Language Specifications]]
 
 #### Code 4
 
-
 ```
- 32    27    22    17    14     6       0
-| rx2 | rx1 | rx3 | 000 | func | opcode |
+ 32          7   6       0
+| imm       | x | opcode |
 ```
 
+| Name | `opcode` |
+|--|--|
+| `sys imm` | 0x10 | 
