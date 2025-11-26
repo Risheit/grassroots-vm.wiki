@@ -114,7 +114,7 @@ Macros are inlined (replaced with their definitions) by the assembler. Macros ca
     ...
 ```
 
-The GA predefines several macros. See [[System-defined Macros|Grassroots Assembly (GA)#System-defined Macros]]
+The GA predefines several macros. See the section [[System-defined Macros|Grassroots Assembly (GA)#System-defined Macros]] for a reference.
 
 # Code Section
 
