@@ -1,11 +1,17 @@
 > [!IMPORTANT]
-> This reflects GA 1.1.0 Language specification. 
-> For previous versions, see [[Legacy Language Specifications]].
+> This page is currently under development.
+> Information here may change without notice.
 
-# Specifications
-Grassroots Assembly (GA) is a big endian assembly language based on a 32-bit architecture.
+# Grassroots Assembly
 
-The goals of this sheet is to inform the bytecode details of the language and to act as a reference for the different instructions and registers.
+Grassroots Assembly (GA) is a little endian assembly language based on a 32-bit architecture.
+Code written in Grassroots will be compiled down to GA, which will then be assembled into Grassroots Byte Code (GBC).
+
+The goals of this sheet are to provide a brief guide to GA and provide a reference for the GA commands available.
+
+See full technical guides for the language here:
+- [[GA Technical Specifications]]
+- [[GBC Technical Specifications]]
 
 ## Example
 
@@ -108,7 +114,7 @@ Macros are inlined (replaced with their definitions) by the assembler. Macros ca
     ...
 ```
 
-See [[GA Language Specifications|System Defined Macros]].
+The GA predefines several macros. See [[System-defined Macros|Grassroots Assembly (GA)#System-defined Macros]]
 
 # Code Section
 
@@ -212,12 +218,12 @@ Registers are defined with 5 bit addresses, giving us 32 total possible register
 
 
 ```
-[instr] [immediate]
+[instr] [24-bit immediate]
 ```
 
 | Name | Description | Notes |
 |--|--|--|
-| `sys imm` | Run a syscall with code imm | Syscall number macros can be found |
+| `sys imm` | Run a syscall with code `imm` | See [[System Calls]] for more information |
 
 ### Pseudo-Instructions
 
