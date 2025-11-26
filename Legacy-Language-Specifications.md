@@ -265,7 +265,7 @@ ori 'tg 'tg MEM(link):16
 <details>
     <summary>GBC 1.0.0 Language Specification</summary>
 
-## Specifications
+# Specifications
 
 The purpose of this document is to detail the schematics of a GBC file.
 
@@ -284,7 +284,7 @@ GBC Object {
 ```
 
 
-### Guard (`guard`)
+## Guard (`guard`)
 
 The first 4 bytes of a GBC file must be:
 ```
@@ -294,7 +294,7 @@ The first 4 bytes of a GBC file must be:
 
 See [PNG File Signature Rationale](http://www.libpng.org/pub/png/spec/1.2/PNG-Rationale.html#R.PNG-file-signature) for inspiration and more details about this type of file signature.
 
-### File Identifier (`magic`)
+## File Identifier (`magic`)
 
 Bytes tagging this file as GBC. Along with the `guard`, this is used to to identify the binary file as a GBC file. These must be:
 ```
@@ -302,19 +302,19 @@ Bytes tagging this file as GBC. Along with the `guard`, this is used to to ident
  G  B  C  O
 ```
 
-### Versioning (`major`, `minor`, `patch`)
+## Versioning (`major`, `minor`, `patch`)
 These three provide the semantic versioning number of the current binary file. This version corresponds to a GA version they can be compiled from.
 For the GVM, all semantic versioning rules apply.
 
-### Instruction Start Address (`instr_start`)
+## Instruction Start Address (`instr_start`)
 
 Identifies the virtual memory offset (relative to the beginning of the file at virtual address 0) at which the code section begins.
 
-### Data Section (`data`)
+## Data Section (`data`)
 
 Contains static memory data in bytes. See [[GA 1.0.0 Language Specifications]] for more information on data fields.
 
-### Code Section (`instr`)
+## Code Section (`instr`)
 
 Contains series of 32-bit instructions. See [[GA 1.0.0 Language Specifications]] for more information on instruction types.
 </details>
