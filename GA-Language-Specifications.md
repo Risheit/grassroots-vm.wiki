@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> This reflects GA 1.1.0 Language specification. 
+> For previous versions, see [[Legacy Language Specifications]].
+
 # Specifications
 Grassroots Assembly (GA) is a big endian assembly language based on a 32-bit architecture.
 
@@ -37,7 +41,6 @@ This maps into the GBC: (We're displaying extra memory address numbers, line bre
 ...Further File Metadata...
 ```
 
-
 # Data Section and Related
 
 ## Terminology
@@ -51,20 +54,23 @@ Links, variables, and macros must begin with an alphabetic character, and can on
 ## Numerical types
 
 The following numeric literal types exist, repesented using prefixes:
-- The `0d` prefix or no prefix (`0d10`, `10`) represents an decimal integer type
+- The `0d` prefix or no prefix (`0d23`, `23`) represents an decimal integer type
 - The `0x` prefix represents a hex type
 - The `0b` prefix represents a binary type
-- The `0f` prefix represents a floating point type
+- The `0` prefix represents a octal type
+- The `0f` prefix represents a decimal floating point type
 
 Anywhere where a numeric literal or immediate is accepted, any literal type can be used.
 
 ## Variables 
 
+Variables 
+
 Define a variable through `+varname`. The next value after a space is the value of that block of memory. Variable definitions must occur before the start of the code section.
 
 The possible data values are:
 - `+var "string"` defines a null-terminated string with the initial value given.
-- `+var w19`,  defines a 32 bit word. In this case with either the decimal 19.
+- `+var w19`,  defines a 32 bit word. In this case with the base-10 integer 19.
 - `+var h19`, `+var h0xAA`, `+var h0b110` define a 16 bit half-word.
 - `+var t19`, `+var t0xAA`, `+var t0b110` define a byte.
 - `+var a24`  allocates 24 bytes of empty space (initialized to 0).
@@ -94,8 +100,6 @@ Comments are marked by a `;`. All content after a `;` on a line is ignored by th
 
 Macros are inlined (replaced with their definitions) by the assembler. Macros can be defined anywhere, but cannot be redefined, and references to a macro must come after its definition in a file.
 
-See the end of this page for a list of system-defined macros.
-
 ```
 !PI 0f3.14
 
@@ -103,6 +107,8 @@ See the end of this page for a list of system-defined macros.
     load 'a PI        ; Inlined into [load 'a 0f3.14]
     ...
 ```
+
+See [[GA Language Specifications|System Defined Macros]].
 
 # Code Section
 
@@ -127,87 +133,91 @@ Registers are defined with 5 bit addresses, giving us 32 total possible register
 
 
 ## Instruction Set
-### Code 1 instructions
-
-```
- 32                16    11     6       0
-| immediate (imm) | rx1 | func | opcode |
-```
-
-> [!important]
-> All code 1 instructions have an opcode of `0x3F`.
-
-| Name | `func` | Description | Notes |
-|--|--|--|--|
-| `ldu rx1 imm` | 0x01 | set upper 16 bits of value to `imm`. Set lower 16 bits to 0. | |
-| `jr`  | 0x02 | jump to `'tg` | |
-| `jrc` | 0x03 | jump to `'tg` if `'if` | |
-| `jrcx rx1` | 0x04 | jump to `'tg` if `rx1` | |
-| `push rx1` | 0x05 | store the value of `rx1` into memory pointed to by `'sp`, then increment it by a word. | |
-| `pop rx1` | 0x06 | decrement `'sp` by a word, then read the word pointed to by `'sp` into `rx1` | |
-| `zero rx1` | 0x07 | set value of `rx1` to 0 | |
-| `sys imm` | 0x08 | Run a syscall with code imm | |
-
-### Code 2 Instructions
-
-```
- 32                16    11    6       0
-| immediate (imm) | rx2 | rx1 | opcode |
-```
-
-| Name | `opcode` | Description | Notes |
-|--|--|--|--|
-| `addi rx2 rx1 imm` | 0x02 | `rx2 = rx1 + SE(imm)` | |
-| `subi rx2 rx1 imm` | 0x03 | `rx2 = rx1 - SE(imm)` | |
-| `bli rx2 rx1 imm` | 0x06 | `rx2 = rx1 <<(imm)` | `imm` is read unsigned |
-| `bri rx2 rx1 imm` | 0x07 | `SE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
-| `briu rx2 rx1 imm` | 0x08 | `ZE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
-| `andi rx2 rx1 imm` | 0x09 | `rx2 = rx1 & ZE(imm)` | |
-| `ori rx2 rx1 imm`  | 0x0A | `rx2 = rx1 \| ZE(imm)` | |
-| `xori rx2 rx1 imm` | 0x0B | `rx2 = rx1 ^ ZE(imm)` | |
-| `lw rx2 rx1` | 0x0C | read word from memory pointed to by `rx1` into `rx2` | |
-| `lh rx2 rx1` | 0x0D | read half-word from memory pointed to by `rx1` into lower 16 bits of `rx2` | Sets upper 16 bits of `rx2` to 0 |
-| `lb rx2 rx1` | 0x0E | read byte from memory pointed to by `rx1` into lower 8 bits of `rx2` | Sets upper 24 bits of `rx2` to 0 |
-| `sw rx2 rx1` | 0x0F | store the value of `rx1` into word of memory pointed to by `rx2` | |
-| `sh rx2 rx1` | 0x10 | store the lower 16 bits value of `rx1` into half-word of memory pointed to by `rx2` | |
-| `sb rx2 rx1` | 0x11 | store the lower 8 bits value of `rx1` into byte of memory pointed to by `rx2` | |
-
-### Code 3 Instructions
-```
- 32    27    22    17    14     6       0
-| rx3 | rx2 | rx1 | 000 | func | opcode |
-```
-
-> [!important]
-> All code 3 instructions have an opcode of 0x00.
 
 - `SE(..)` is short form for a result that is sign extended into its register.
 - `ZE(..)` is short form for a result that is zero-extended into its register.
 
-| Name | `func` | Description | Notes |
-|--|--|--|--|
-| `add rx3 rx1 rx2` | 0x01 | `rx3 = rx1 + rx2` | |
-| `sub rx3 rx1 rx2` | 0x02 | `rx3 = rx1 - rx2` | |
-| `mul rx3 rx1 rx2` | 0x03 | `up:rx3 = rx1 * rx2` | signed |
-| `mulu rx3 rx1 rx2` | 0x04 | `up:rx3 = rx1 * rx2` | unsigned |
-| `div rx3 rx1 rx2` | 0x05 | `rx3 = rx1 / rx2` | |
-| `blx rx3 rx1 rx2` | 0x09 | `rx3 = rx1 <<(rx2)` | `rx2` is read unsigned |
-| `brx rx3 rx1 rx2` | 0x0A | `SE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
-| `brxu rx3 rx1 rx2` | 0x0B | `ZE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
-| `and rx3 rx1 rx2` | 0x0C | `rx3 = rx1 & rx2` | |
-| `or rx3 rx1 rx2`  | 0x0D | `rx3 = rx1 \| rx2` | |
-| `xor rx3 rx1 rx2` | 0x0E | `rx3 = rx1 ^ rx2` | |
-| `eq rx1 rx2` | 0x0F | `'if = rx1 == rx2` | |
-| `gt rx1 rx2` | 0x10 | `'if = rx1 > rx2` | |
-| `lt rx1 rx2` | 0x11 | `'if = rx1 < rx2` | |
-| `eqx rx3 rx1 rx2` | 0x12 | `rx3 = rx1 == rx2` | |
-| `gtx rx3 rx1 rx2` | 0x13 | `rx3 = rx1 > rx2` | |
-| `ltx rx3 rx1 rx2` | 0x14 | `rx3 = rx1 < rx2` | |
-| `addf rx3 rx1 rx2` | 0x15 | `rx3 = rx1 + rx2` | floating point |
-| `subf rx3 rx1 rx2` | 0x16 | `rx3 = rx1 - rx2` | floating point |
-| `mulf rx3 rx1 rx2` | 0x17 | `up:rx3 = rx1 * rx2` | floating point signed |
-| `mulfu rx3 rx1 rx2` | 0x18 | `up:rx3 = rx1 * rx2` | floating point unsigned |
-| `divf rx3 rx1 rx2` | 0x19 | `rx3 = rx1 / rx2` | floating point |
+### Code 1 instructions
+
+```
+[instr] [register]? [16-bit immediate]?
+```
+
+| Name | Description | Notes |
+|--|--|--|
+| `ldu rx imm` | set upper 16 bits of value to `imm`. Set lower 16 bits to 0. | |
+| `jr`  | jump to `'tg` | |
+| `jrc` | jump to `'tg` if `'if` | |
+| `jrcx rx` | jump to `'tg` if `rx1` | |
+| `push rx` | store the value of `rx1` into memory pointed to by `'sp`, then increment it by a word. | |
+| `pop rx` | decrement `'sp` by a word, then read the word pointed to by `'sp` into `rx1` | |
+| `zero rx` | set value of `rx1` to 0 | |
+
+
+### Code 2 Instructions
+
+```
+[instr] [register] [register] [16-bit immediate]?
+```
+
+| Name | Description | Notes |
+|--|--|--|
+| `addi rx2 rx1 imm` | `rx2 = rx1 + SE(imm)` | |
+| `subi rx2 rx1 imm` | `rx2 = rx1 - SE(imm)` | |
+| `bli rx2 rx1 imm` | `rx2 = rx1 <<(imm)` | `imm` is read unsigned |
+| `bri rx2 rx1 imm` | `SE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
+| `briu rx2 rx1 imm` | `ZE(rx2) = rx1 >>(imm)` | `imm` is read unsigned |
+| `andi rx2 rx1 imm` | `rx2 = rx1 & ZE(imm)` | |
+| `ori rx2 rx1 imm`  | `rx2 = rx1 \| ZE(imm)` | |
+| `xori rx2 rx1 imm` | `rx2 = rx1 ^ ZE(imm)` | |
+| `lw rx2 rx1` | read word from memory pointed to by `rx1` into `rx2` | |
+| `lh rx2 rx1` | read half-word from memory pointed to by `rx1` into lower 16 bits of `rx2` | Sets upper 16 bits of `rx2` to 0 |
+| `lb rx2 rx1` | read byte from memory pointed to by `rx1` into lower 8 bits of `rx2` | Sets upper 24 bits of `rx2` to 0 |
+| `sw rx2 rx1` | store the value of `rx1` into word of memory pointed to by `rx2` | |
+| `sh rx2 rx1` | store the lower 16 bits value of `rx1` into half-word of memory pointed to by `rx2` | |
+| `sb rx2 rx1` | store the lower 8 bits value of `rx1` into byte of memory pointed to by `rx2` | |
+| `eq rx3 rx1` | `'if = rx1 == rx2` | |
+| `gt rx3 rx1` | `'if = rx1 > rx2` | |
+| `lt rx3 rx1` | `'if = rx1 < rx2` | |
+
+### Code 3 Instructions
+
+```
+[instr] [register] [register] [register]
+```
+
+| Name | Description | Notes |
+|--|--|--|
+| `add rx3 rx1 rx2` | `rx3 = rx1 + rx2` | |
+| `sub rx3 rx1 rx2` | `rx3 = rx1 - rx2` | |
+| `mul rx3 rx1 rx2` | `up:rx3 = rx1 * rx2` | signed |
+| `mulu rx3 rx1 rx2` | `up:rx3 = rx1 * rx2` | unsigned |
+| `div rx3 rx1 rx2` | `rx3 = rx1 / rx2` | |
+| `blx rx3 rx1 rx2` | `rx3 = rx1 <<(rx2)` | `rx2` is read unsigned |
+| `brx rx3 rx1 rx2` | `SE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
+| `brxu rx3 rx1 rx2` | `ZE(rx3) = rx1 >>(rx2)` | `rx2` is read unsigned |
+| `and rx3 rx1 rx2` | `rx3 = rx1 & rx2` | |
+| `or rx3 rx1 rx2`  | `rx3 = rx1 \| rx2` | |
+| `xor rx3 rx1 rx2` | `rx3 = rx1 ^ rx2` | |
+| `eqx rx3 rx1 rx2` | `rx3 = rx1 == rx2` | |
+| `gtx rx3 rx1 rx2` | `rx3 = rx1 > rx2` | |
+| `ltx rx3 rx1 rx2` | `rx3 = rx1 < rx2` | |
+| `addf rx3 rx1 rx2` | `rx3 = rx1 + rx2` | floating point |
+| `subf rx3 rx1 rx2` | `rx3 = rx1 - rx2` | floating point |
+| `mulf rx3 rx1 rx2` | `up:rx3 = rx1 * rx2` | floating point signed |
+| `mulfu rx3 rx1 rx2` | `up:rx3 = rx1 * rx2` | floating point unsigned |
+| `divf rx3 rx1 rx2` | `rx3 = rx1 / rx2` | floating point |
+
+### Code 4 Instructions
+
+
+```
+[instr] [immediate]
+```
+
+| Name | Description | Notes |
+|--|--|--|
+| `sys imm` | Run a syscall with code imm | Syscall number macros can be found |
 
 ### Pseudo-Instructions
 
