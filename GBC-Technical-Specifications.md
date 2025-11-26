@@ -59,8 +59,8 @@ Contains series of 32-bit instructions.
 #### Code 1
 
 ```
- 32                16    11     6       0
-| immediate (imm) | rx | func | opcode |
+ 31             16 15    11 10   6 5      0
+| immediate (imm) |   rx   | func | opcode |
 ```
 
 > [!important]
@@ -75,13 +75,12 @@ Contains series of 32-bit instructions.
 | `push rx` | 0x05 |
 | `pop rx` | 0x06 |
 | `zero rx` | 0x07 |
-| `sys imm` | 0x08 |
 
 #### Code 2
 
 ```
- 32                16    11    6       0
-| immediate (imm) | rx1 | rx2 | opcode |
+ 31             16 15     11 10      6 5      0
+| immediate (imm) |   rx1   |   rx2   | opcode |
 ```
 
 | Name | `opcode` |
@@ -97,7 +96,7 @@ Contains series of 32-bit instructions.
 | `lw rx2 rx1` | 0x0C |
 | `lh rx2 rx1` | 0x0D |
 | `lb rx2 rx1` | 0x0E |
-| `sw rx2 rx1` | 0x0F |
+| `sw rx2 rx1` | 0x10 |
 | `sh rx2 rx1` | 0x11 |
 | `sb rx2 rx1` | 0x12 |
 | `eq rx3 rx1` | 0x13 |
@@ -108,8 +107,8 @@ Contains series of 32-bit instructions.
 #### Code 3
 
 ```
- 32    27    22    17    14     6       0
-| rx2 | rx1 | rx3 | 000 | func | opcode |
+ 31     27 26     22 21     17        12     6 5      0
+|   rx2   |   rx1   |   rx3   | 0000 |  func  | opcode |
 ```
 
 > [!important]
@@ -128,22 +127,22 @@ Contains series of 32-bit instructions.
 | `and rx3 rx1 rx2` | 0x0C |
 | `or rx3 rx1 rx2`  | 0x0D |
 | `xor rx3 rx1 rx2` | 0x0E |
-| `eqx rx3 rx1 rx2` | 0x0F |
-| `gtx rx3 rx1 rx2` | 0x10 |
-| `ltx rx3 rx1 rx2` | 0x11 |
-| `addf rx3 rx1 rx2` | 0x12 |
-| `subf rx3 rx1 rx2` | 0x13 |
-| `mulf rx3 rx1 rx2` | 0x14 |
-| `mulfu rx3 rx1 rx2` | 0x15 |
-| `divf rx3 rx1 rx2` | 0x16 |
+| `eqx rx3 rx1 rx2` | 0x12 |
+| `gtx rx3 rx1 rx2` | 0x13 |
+| `ltx rx3 rx1 rx2` | 0x14 |
+| `addf rx3 rx1 rx2` | 0x15 |
+| `subf rx3 rx1 rx2` | 0x16 |
+| `mulf rx3 rx1 rx2` | 0x17 |
+| `mulfu rx3 rx1 rx2` | 0x18 |
+| `divf rx3 rx1 rx2` | 0x19 |
 
 #### Code 4
 
 ```
- 32          7   6       0
-| imm       | x | opcode |
+ 31        8      5      0
+| imm       | 00 | opcode |
 ```
 
 | Name | `opcode` |
 |--|--|
-| `sys imm` | 0x10 | 
+| `sys imm` | 0x0F | 
